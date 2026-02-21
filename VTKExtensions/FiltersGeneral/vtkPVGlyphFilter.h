@@ -56,6 +56,12 @@ class vtkTransform;
 class VTKPVVTKEXTENSIONSFILTERSGENERAL_EXPORT vtkPVGlyphFilter : public vtkPolyDataAlgorithm
 {
 public:
+  enum OrientationMode
+  {
+    ORIENT_ALONG_VECTOR,
+    ROTATIONVECTOR
+  };
+
   enum VectorScaleMode
   {
     SCALE_BY_MAGNITUDE,
@@ -96,6 +102,15 @@ public:
   void SetController(vtkMultiProcessController*);
   vtkGetObjectMacro(Controller, vtkMultiProcessController);
   ///@}
+
+  ///@{
+  /**
+   * Get/set the orientation mode. This mode determines how glyphs are oriented 
+   * along the orientation array, or if it is understood as rotationvector.
+   */
+  ///@}
+  vtkSetClampMacro(OrientationMode, int, ORIENT_ALONG_VECTOR, ROTATIONVECTOR);
+  vtkGetMacro(OrientationMode, int);
 
   ///@{
   /**
@@ -236,6 +251,7 @@ protected:
     bool cellCenters = false);
   ///@}
 
+  int OrientationMode;
   int VectorScaleMode;
   vtkTransform* SourceTransform;
   double ScaleFactor;

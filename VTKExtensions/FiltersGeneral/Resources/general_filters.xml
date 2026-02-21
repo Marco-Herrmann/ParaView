@@ -1586,6 +1586,27 @@ points in the input dataset.
 Select the input array to use for orienting the glyphs.
         </Documentation>
       </StringVectorProperty>
+      <IntVectorProperty command="SetOrientationMode"
+                         default_values="0"
+                         name="OrientationMode"
+                         number_of_elements="1">
+        <EnumerationDomain name="enum">
+          <Entry text="Orient along vector"
+                 value="0" />
+          <Entry text="Rotationvector"
+                 value="1" />
+        </EnumerationDomain>
+        <Documentation>
+Some text that needs refinement!
+        </Documentation>
+        <Hints>
+          <PropertyWidgetDecorator type="GenericDecorator"
+                                  mode="visibility"
+                                  property="OrientationArray"
+                                  number_of_components="3"
+                                  index="4" />
+        </Hints>
+      </IntVectorProperty>
       <StringVectorProperty command="SetInputArrayToProcess"
                             default_values="0"
                             element_types="0 0 0 0 2"
@@ -1753,6 +1774,7 @@ Every Nth Point.
       </PropertyGroup>
       <PropertyGroup label="Orientation">
         <Property name="OrientationArray" />
+        <Property name="OrientationMode" />
       </PropertyGroup>
       <PropertyGroup label="Scale">
         <Property name="ScaleArray" />

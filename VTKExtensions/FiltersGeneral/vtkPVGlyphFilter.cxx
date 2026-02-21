@@ -489,7 +489,8 @@ vtkCxxSetObjectMacro(vtkPVGlyphFilter, Controller, vtkMultiProcessController);
 vtkCxxSetObjectMacro(vtkPVGlyphFilter, SourceTransform, vtkTransform);
 //-----------------------------------------------------------------------------
 vtkPVGlyphFilter::vtkPVGlyphFilter()
-  : VectorScaleMode(SCALE_BY_MAGNITUDE)
+  : OrientationMode(ORIENT_ALONG_VECTOR)
+  , VectorScaleMode(SCALE_BY_MAGNITUDE)
   , SourceTransform(nullptr)
   , ScaleFactor(1.0)
   , GlyphMode(ALL_POINTS)
@@ -1039,24 +1040,31 @@ bool vtkPVGlyphFilter::Execute(unsigned int index, vtkDataSet* input,
       double v[3] = { 0.0 };
       orientArray->GetTuple(inPtId, v);
       double vMag = vtkMath::Norm(v);
-      if (vMag > 0.0)
+      if (this->OrientationMode == ORIENT_ALONG_VECTOR)
       {
-        // if there is no y or z component
-        if (v[1] == 0.0 && v[2] == 0.0)
+        if (vMag > 0.0)
         {
-          if (v[0] < 0) // just flip x if we need to
+          // if there is no y or z component
+          if (v[1] == 0.0 && v[2] == 0.0)
           {
-            trans->RotateWXYZ(180.0, 0, 1, 0);
+            if (v[0] < 0) // just flip x if we need to
+            {
+              trans->RotateWXYZ(180.0, 0, 1, 0);
+            }
+          }
+          else
+          {
+            double vNew[3];
+            vNew[0] = (v[0] + vMag) / 2.0;
+            vNew[1] = v[1] / 2.0;
+            vNew[2] = v[2] / 2.0;
+            trans->RotateWXYZ(180.0, vNew[0], vNew[1], vNew[2]);
           }
         }
-        else
-        {
-          double vNew[3];
-          vNew[0] = (v[0] + vMag) / 2.0;
-          vNew[1] = v[1] / 2.0;
-          vNew[2] = v[2] / 2.0;
-          trans->RotateWXYZ(180.0, vNew[0], vNew[1], vNew[2]);
-        }
+      }
+      else
+      {
+        trans->RotateWXYZ(vMag, v[0], v[1], v[2]);
       }
     }
 
